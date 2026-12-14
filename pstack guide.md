@@ -683,13 +683,9 @@ Investigate the performance bottleneck.
 
 ## 7. CODEX CLI / ORCA NOTES
 
-**เครื่องนี้ติดตั้งแบบคัดลอกไว้ที่ `~/.agents/skills`**: ใช้ skill `update-pstack` ที่มีอยู่เพื่อเช็กหรืออัปเดตชุดเดิมโดยคงค่าโมเดลไว้ ไม่ต้องติดตั้งซ้ำด้วยคำสั่งด้านล่าง
+**ติดตั้งจาก repo นี้:** ใช้ `skills/` ที่ root (ชุด portable) ไม่ใช่ `pstack/skills/` (สำเนา official) ดู [วิธีลงสำหรับ Codex, OMP, Claude Code และ Antigravity](harness/install.md)
 
-**ติดตั้งใหม่จาก mirror บนเครื่องอื่น:**
-
-```
-npx skills add backnotprop/pstack
-```
+**เครื่องที่ใช้ชุด `backnotprop/pstack` เดิม:** สำรองก่อนเปลี่ยนมาใช้ชุด portable จาก repo นี้ และอย่าคัดลอกทับแบบผสมทั้งสองชุด `update-pstack` ที่ตั้งให้ตาม `backnotprop/pstack` ยังไม่อัปเดตจาก repo นี้
 
 ตั้งค่า model และ reasoning:
 
