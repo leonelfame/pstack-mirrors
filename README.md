@@ -1,17 +1,44 @@
 # pstack-mirrors
 
-pstack สำหรับหลาย harness จาก repo เดียว โดยยังซิงก์ตรงจาก [Cursor official](https://github.com/cursor/plugins/tree/main/pstack)
+Install pstack across coding agents without giving up direct updates from [Cursor's official pstack source](https://github.com/cursor/plugins/tree/main/pstack).
 
-- **[`skills/`](skills/)** — ชุดพร้อมลงหลาย harness มี Codex metadata และการปรับจาก [`backnotprop/pstack` ที่ `dc4938d`](https://github.com/backnotprop/pstack/tree/dc4938dcef15a2b1417cc5457a2e3a5b1bdade37) เป็นฐาน อ่าน [วิธีลง Codex, OMP, Claude Code และ Antigravity](harness/install.md)
-- **[`pstack/`](pstack/)** — snapshot official ตรงต้นทาง รวมไฟล์ `LICENSE` ไม่รวมการปรับข้าม harness
-- **[คู่มือภาษาไทย](pstack%20guide.md)** — แนวทางใช้ pstack กับ Codex / Orca
+- **[`skills/`](skills/)** is the portable package to install, with skill metadata and mappings for multiple agents.
+- **[`pstack/`](pstack/)** is the unmodified official snapshot, including its [license](pstack/LICENSE).
 
-Repo เป็น Private: clone ด้วยบัญชีที่มีสิทธิ์ แล้วเลือกลงโฟลเดอร์ `skills/` จาก clone ไม่ต้อง expose repo เป็น Public
+## Quick start
 
-สำหรับ Codex/OMP มี [global updater](harness/install.md#global-updates-for-codex-and-omp) ที่ติดตาม skills ของ repo นี้ และย้ายตัวที่ถูกลบจากต้นทางไปไว้ใน backup โดยไม่แตะ skills อื่น
+Install the entire pack so `poteto-mode` can call its supporting skills. This command installs at user scope and lets you choose the target agents:
 
-## Auto-sync
+```powershell
+npx skills add leonelfame/pstack-mirrors -g --skill '*'
+```
 
-GitHub Actions เช็ก official ทุกวันประมาณ 09:23 เวลาไทย หรือกด **Actions → Sync official pstack → Run workflow** เมื่อ `pstack/` เปลี่ยน ระบบอัปเดตสำเนา official ก่อน แล้วรวม diff ของ official เข้ากับชุด portable โดยรักษาการปรับสำหรับแต่ละ harness ไว้ ถ้า merge ขัดกัน ระบบจะรายงานใน Actions และเก็บชุด portable ที่ใช้ได้ล่าสุดไว้ โดยไม่บล็อกสำเนา official
+Add `-a codex` to target only Codex. If GitHub requires authentication, use a Git account with access to the repository.
 
-`.pstack-portable-base` บันทึก Git tree ของ official ที่ชุด portable ตามทันล่าสุด ส่วน branch `upstream` เป็น archive ของชุด `backnotprop/pstack` ที่ใช้เป็นฐานเพียงครั้งแรก การอัปเดตรอบถัดไปดึงจาก Cursor official โดยตรง ไม่ได้คอยซิงก์การปรับใหม่จาก `backnotprop` และไม่แก้ skills ที่ลงบนเครื่อง
+| Agent | Start pstack |
+| --- | --- |
+| Codex | `$poteto-mode` |
+| OMP | `/skill:poteto-mode` · Reuse the Codex install in `~/.agents/skills` with the Agents source enabled. |
+| Claude Code | `/poteto-mode` |
+| Antigravity | `/poteto-mode` when installed as standalone skills |
+
+See the [installation guide](harness/install.md) for per-agent setup and the [Thai pstack guide](pstack%20guide.md) for workflows and examples.
+
+## Keep a global install up to date
+
+For Codex and OMP, the [global updater](scripts/update-global.py) adds and updates portable skills and moves skills no longer shipped to a backup. It only prunes skills it tracks whose local files are unchanged. Other skills and model settings are left alone.
+
+Run these commands from a local clone with Git and Python 3.10 or later:
+
+```powershell
+python scripts/update-global.py --dry-run
+python scripts/update-global.py
+```
+
+Already installed pstack? Follow the [adoption instructions](harness/install.md#global-updates-for-codex-and-omp) before switching to this updater.
+
+## Upstream sync
+
+The [sync workflow](https://github.com/leonelfame/pstack-mirrors/actions/workflows/sync-official-pstack.yml) checks Cursor's repository daily at **02:23 UTC** and can also run on demand. It updates `pstack/` first, then applies upstream changes to the portable package. If a change conflicts with portable compatibility files, the workflow reports the conflict and keeps the last working portable package. The official snapshot still updates.
+
+GitHub sync updates this repository, not the skills installed on your machine.
