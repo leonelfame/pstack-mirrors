@@ -1,0 +1,37 @@
+name: Sync official pstack
+
+on:
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sync-official-pstack.yml'
+      - 'scripts/sync-official-pstack.sh'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-official-pstack-main
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Import the official pstack tree
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          commit=$(bash scripts/sync-official-pstack.sh)
+          if [[ -n "$commit" ]]; then
+            git push origin "$commit:refs/heads/main"
+          fi
