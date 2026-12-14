@@ -8,6 +8,8 @@ pstack สำหรับหลาย harness จาก repo เดียว โ
 
 Repo เป็น Private: clone ด้วยบัญชีที่มีสิทธิ์ แล้วเลือกลงโฟลเดอร์ `skills/` จาก clone ไม่ต้อง expose repo เป็น Public
 
+สำหรับ Codex/OMP มี [global updater](harness/install.md#global-updates-for-codex-and-omp) ที่ติดตาม skills ของ repo นี้ และย้ายตัวที่ถูกลบจากต้นทางไปไว้ใน backup โดยไม่แตะ skills อื่น
+
 ## Auto-sync
 
 GitHub Actions เช็ก official ทุกวันประมาณ 09:23 เวลาไทย หรือกด **Actions → Sync official pstack → Run workflow** เมื่อ `pstack/` เปลี่ยน ระบบอัปเดตสำเนา official ก่อน แล้วรวม diff ของ official เข้ากับชุด portable โดยรักษาการปรับสำหรับแต่ละ harness ไว้ ถ้า merge ขัดกัน ระบบจะรายงานใน Actions และเก็บชุด portable ที่ใช้ได้ล่าสุดไว้ โดยไม่บล็อกสำเนา official
